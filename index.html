@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Happy Birthday Diya ✨</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Montserrat 700/900, Playfair Display & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      position: fixed;
+      inset: 0;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      background-color: #040714;
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f8fafc;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #skyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Opening Screen Overlay */
+    #startOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+      background: radial-gradient(circle at center, rgba(10, 18, 40, 0.76) 0%, rgba(4, 7, 20, 0.95) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s ease;
+    }
+
+    #startOverlay.hidden-overlay {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    @keyframes pulseHalo {
+      0%, 100% {
+        box-shadow: 0 0 22px rgba(235, 198, 120, 0.24), inset 0 0 12px rgba(255, 255, 255, 0.08);
+      }
+      50% {
+        box-shadow: 0 0 36px rgba(235, 198, 120, 0.44), inset 0 0 18px rgba(255, 255, 255, 0.14);
+      }
+    }
+
+    .start-btn {
+      background: linear-gradient(135deg, rgba(235, 198, 120, 0.22), rgba(226, 145, 168, 0.22));
+      border: 1px solid rgba(235, 198, 120, 0.6);
+      animation: pulseHalo 2.6s ease-in-out infinite;
+      transition: transform 0.25s ease, background 0.25s ease;
+      min-height: 48px;
+    }
+
+    .start-btn:hover {
+      transform: scale(1.03);
+      background: linear-gradient(135deg, rgba(235, 198, 120, 0.3), rgba(226, 145, 168, 0.3));
+    }
+
+    .start-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Top Safe-Area HUD Bar (Single Neat Row on 360px+ iPhone Screens) */
+    .top-bar {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top));
+      left: calc(10px + env(safe-area-inset-left));
+      right: calc(10px + env(safe-area-inset-right));
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.7s ease;
+    }
+
+    .top-bar.visible {
+      opacity: 1;
+    }
+
+    .glass-pill {
+      pointer-events: auto;
+      background: rgba(6, 11, 28, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(235, 198, 120, 0.22);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .icon-btn {
+      min-width: 36px;
+      min-height: 36px;
+      transition: all 0.22s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(235, 198, 120, 0.16);
+      border-color: rgba(235, 198, 120, 0.45);
+      color: #f3d58d;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .icon-btn.active-sound {
+      border-color: rgba(235, 198, 120, 0.48);
+      color: #f3d58d;
+    }
+
+    .phase-dot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 34px;
+      padding: 0 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: rgba(226, 232, 240, 0.68);
+      transition: all 0.25s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .phase-dot .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(226, 232, 240, 0.35);
+      transition: all 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .phase-dot.active {
+      background: rgba(235, 198, 120, 0.2);
+      color: #f8e6b8;
+    }
+
+    .phase-dot.active .dot {
+      background: #f0cc78;
+      box-shadow: 0 0 8px rgba(240, 204, 120, 0.75);
+      transform: scale(1.2);
+    }
+
+    @media (max-width: 400px) {
+      .phase-dot {
+        padding: 0 6.5px;
+        font-size: 10px;
+        gap: 3px;
+      }
+      .phase-dot .dot {
+        width: 4px;
+        height: 4px;
+      }
+      .icon-btn {
+        min-width: 34px;
+        min-height: 34px;
+      }
+    }
+
+    /* Phase 3 Quote Overlay (Bottom Zone) */
+    #quoteContainer {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(2.6dvh, 14px) + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: 88%;
+      max-width: 600px;
+      z-index: 20;
+      pointer-events: none;
+      text-align: center;
+      padding: 12px 18px;
+      border-radius: 18px;
+      background: radial-gradient(ellipse at center, rgba(4, 7, 20, 0.88) 0%, rgba(4, 7, 20, 0.62) 72%, rgba(4, 7, 20, 0) 100%);
+      opacity: 0;
+      transition: opacity 0.85s ease;
+    }
+
+    #quoteContainer.card-visible {
+      opacity: 1;
+    }
+
+    .quote-line {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 1.0s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1.0s cubic-bezier(0.22, 1, 0.36, 1);
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(13.5px, 3.6vw, 17.5px);
+      color: #f7f0e2;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
+      line-height: 1.48;
+      margin: 0;
+    }
+
+    .quote-line.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Phase 4 Gift Prompt & Finale Message */
+    #giftPrompt {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(4.5dvh, 22px) + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 22;
+      pointer-events: none;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    #giftPrompt.visible {
+      opacity: 1;
+    }
+
+    .gift-prompt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      border-radius: 9999px;
+      background: rgba(12, 16, 36, 0.72);
+      border: 1px solid rgba(235, 198, 120, 0.42);
+      color: #fae7be;
+      font-size: clamp(12.5px, 3.4vw, 15px);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      box-shadow: 0 0 22px rgba(235, 198, 120, 0.22);
+    }
+
+    #giftFinaleUI {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(2.4dvh, 14px) + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 580px;
+      z-index: 24;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+
+    #giftFinaleUI.visible {
+      opacity: 1;
+    }
+
+    .finale-msg-card {
+      padding: 10px 18px;
+      border-radius: 16px;
+      background: radial-gradient(ellipse at center, rgba(4, 7, 20, 0.88) 0%, rgba(4, 7, 20, 0.6) 75%, rgba(4, 7, 20, 0) 100%);
+      text-align: center;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(13px, 3.6vw, 17px);
+      color: #fff3dc;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
+      line-height: 1.45;
+    }
+
+    .more-flowers-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(226, 120, 156, 0.26), rgba(235, 198, 120, 0.24));
+      border: 1px solid rgba(242, 194, 130, 0.55);
+      color: #fff2d6;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 16px rgba(235, 160, 180, 0.22);
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .more-flowers-btn:hover {
+      transform: scale(1.04);
+      background: linear-gradient(135deg, rgba(226, 120, 156, 0.36), rgba(235, 198, 120, 0.34));
+    }
+
+    .more-flowers-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Compact adjustments for short landscape mobile screens */
+    @media (orientation: landscape) and (max-height: 500px) {
+      #quoteContainer, #giftFinaleUI {
+        bottom: calc(8px + env(safe-area-inset-bottom));
+      }
+      .quote-line, .finale-msg-card {
+        font-size: clamp(11.5px, 2.5vh, 14.5px);
+        line-height: 1.3;
+      }
+      .more-flowers-btn {
+        padding: 5px 14px;
+        font-size: 11.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Interactive Night Sky, 950-Drone Show, Gift Box & Flowers Canvas -->
+  <canvas id="skyCanvas" aria-label="Happy Birthday Diya LED Drone Show and Flower Gift Box"></canvas>
+
+  <!-- Opening Screen Overlay -->
+  <div id="startOverlay">
+    <div class="text-center max-w-md mx-auto">
+      <p class="text-xs sm:text-sm uppercase tracking-[0.26em] text-amber-200/75 mb-3">
+        A Night Sky Celebration
+      </p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-amber-50 mb-6 tracking-wide" style="font-family: 'Montserrat', sans-serif;">
+        For Diya ✨
+      </h1>
+      <button
+        id="startBtn"
+        type="button"
+        class="start-btn px-7 py-3.5 rounded-full text-sm sm:text-base font-medium text-amber-50 tracking-wide cursor-pointer"
+      >
+        Tap to Begin Diya's Show ✨
+      </button>
+      <p class="text-[11px] text-slate-300/60 mt-4 tracking-wider">
+        Best experienced with sound on
+      </p>
+    </div>
+  </div>
+
+  <!-- Minimal Floating Top Safe-Area Controls -->
+  <div id="topBar" class="top-bar">
+    <!-- Phase Jump Buttons (Top-Left): Globe • Wish • Portrait • Gift -->
+    <div class="glass-pill rounded-full p-0.5 flex items-center gap-0.5" role="tablist" aria-label="Show Phases">
+      <button id="phaseBtn1" type="button" class="phase-dot active" title="Jump to 3D Globe">
+        <span class="dot"></span>
+        <span>Globe</span>
+      </button>
+      <button id="phaseBtn2" type="button" class="phase-dot" title="Jump to Birthday Wish">
+        <span class="dot"></span>
+        <span>Wish</span>
+      </button>
+      <button id="phaseBtn3" type="button" class="phase-dot" title="Jump to Eye Portrait">
+        <span class="dot"></span>
+        <span>Portrait</span>
+      </button>
+      <button id="phaseBtn4" type="button" class="phase-dot" title="Jump to Gift Box">
+        <span class="dot"></span>
+        <span>Gift</span>
+      </button>
+    </div>
+
+    <!-- Sound & Replay Controls (Top-Right) -->
+    <div class="flex items-center gap-1.5">
+      <button
+        id="soundBtn"
+        type="button"
+        class="glass-pill icon-btn active-sound rounded-full text-slate-200 flex items-center justify-center"
+        title="Toggle Sound"
+        aria-label="Toggle Sound"
+      >
+        <svg id="soundOnIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+        </svg>
+        <svg id="soundOffIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+        </svg>
+      </button>
+
+      <button
+        id="replayBtn"
+        type="button"
+        class="glass-pill icon-btn rounded-full text-slate-200 flex items-center justify-center"
+        title="Replay Show"
+        aria-label="Replay Show"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Phase 3 Quote Overlay -->
+  <section id="quoteContainer" aria-live="polite">
+    <p id="qLine1" class="quote-line italic">
+      “Some eyes carry a whole universe of warmth — may your birthday shine as brightly as you do, Diya.”
+    </p>
+  </section>
+
+  <!-- Phase 4 Gift Prompt (Before Opening) -->
+  <div id="giftPrompt">
+    <div class="gift-prompt-pill">
+      <span>Tap to open your gift, Diya 🎁</span>
+    </div>
+  </div>
+
+  <!-- Phase 4 Finale Message + More Flowers Button (After Opening) -->
+  <div id="giftFinaleUI" aria-live="polite">
+    <div class="finale-msg-card">
+      “A bouquet of endless smiles &amp; blooming dreams — Happy Birthday, Diya! 🌸✨”
+    </div>
+    <button id="moreFlowersBtn" type="button" class="more-flowers-btn">
+      <span>More Flowers 🌸</span>
+    </button>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * HAPPY BIRTHDAY DIYA — 4-PHASE 950-DRONE SHOW & FLOWER GIFT BOX FINALE
+     * Phase 1 (0.0s - 6.5s):   3D Rotating Celestial Globe
+     * Phase 2 (6.5s - 13.0s):  Big Bold "HAPPY BIRTHDAY DIYA"
+     * Phase 3 (13.0s - 22.5s): Expressive Eye Portrait + Lower Text + Quote
+     * Phase 4 (22.5s+):        Radiant Top Banner + Interactive Glowing Gift Box
+     *                          Bursting with Abundant Procedural Canvas Flowers!
+     * ============================================================================
+     */
+    (function () {
+      'use strict';
+
+      // --- Canvas & DOM References ---
+      const canvas = document.getElementById('skyCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      const startOverlay = document.getElementById('startOverlay');
+      const startBtn = document.getElementById('startBtn');
+      const topBar = document.getElementById('topBar');
+      const soundBtn = document.getElementById('soundBtn');
+      const soundOnIcon = document.getElementById('soundOnIcon');
+      const soundOffIcon = document.getElementById('soundOffIcon');
+      const replayBtn = document.getElementById('replayBtn');
+      const phaseBtns = [
+        document.getElementById('phaseBtn1'),
+        document.getElementById('phaseBtn2'),
+        document.getElementById('phaseBtn3'),
+        document.getElementById('phaseBtn4')
+      ];
+      const quoteContainer = document.getElementById('quoteContainer');
+      const qLine1 = document.getElementById('qLine1');
+      const giftPrompt = document.getElementById('giftPrompt');
+      const giftFinaleUI = document.getElementById('giftFinaleUI');
+      const moreFlowersBtn = document.getElementById('moreFlowersBtn');
+
+      // --- Viewport & Responsive State ---
+      let width = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+      let height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let isPortrait = width < height;
+      let droneScale = 1.0;
+
+      // --- Show Timing & Phase Constants ---
+      const PHASE2_TIME = 6.5;
+      const PHASE3_TIME = 13.0;
+      const PHASE4_TIME = 22.5;
+
+      let showStarted = false;
+      let showStartTime = 0;
+      let lastFrameTime = 0;
+      let currentPhase = 1;
+
+      // ~950 evenly distributed drones
+      const TOTAL_DRONES = 950;
+      const LOWER_TEXT_DRONES = 435;
+      const PORTRAIT_DRONES = TOTAL_DRONES - LOWER_TEXT_DRONES; // 515 drones
+      const BANNER_TEXT_DRONES = 640;
+      const BANNER_HALO_DRONES = TOTAL_DRONES - BANNER_TEXT_DRONES; // 310 drones
+
+      // Scene Entities
+      let stars = [];
+      let skylineBuildings = [];
+      let drones = [];
+      let fireworks = [];
+      let portraitBox = { x: 0, y: 0, w: 0, h: 0 };
+
+      let quoteRevealed = false;
+      let autoFireworkTimer = 0;
+
+      // --- Phase 4: Gift Box & Flower Burst State ---
+      let giftOpened = false;
+      let giftOpenTime = 0;
+      let giftPhaseEnteredTime = 0;
+      let giftFountainTimer = 0;
+      let giftBoxGeom = { cx: 0, cy: 0, w: 0, h: 0 };
+      let flowers = [];
+      let petals = [];
+      let giftShockwaves = [];
+
+      // =========================================================================
+      // 1. SOFT, COMFORTABLE LED DRONE SPRITES (NO HARSH BLOOM)
+      // =========================================================================
+      const SPRITES = {};
+      function buildSoftSprites() {
+        const tints = {
+          white:     [242, 246, 252],
+          gold:      [235, 198, 118],
+          champagne: [238, 222, 188],
+          rose:      [230, 146, 170],
+          rosegold:  [222, 170, 178],
+          taupe:     [196, 168, 128],
+          amber:     [201, 123, 58],
+          honey:     [224, 154, 88],
+          copper:    [176, 102, 46],
+          ruby:      [182, 54, 78],
+          silver:    [206, 218, 232],
+          cyan:      [124, 196, 218],
+          sapphire:  [118, 154, 214],
+          lavender:  [196, 162, 235]
+        };
+
+        const size = 28;
+        const half = size / 2;
+
+        for (const key in tints) {
+          const [r, g, b] = tints[key];
+          const off = document.createElement('canvas');
+          off.width = size;
+          off.height = size;
+          const octx = off.getContext('2d');
+
+          const grad = octx.createRadialGradient(half, half, 0, half, half, half);
+          grad.addColorStop(0.0,  `rgba(255, 252, 245, 0.92)`);
+          grad.addColorStop(0.22, `rgba(${r}, ${g}, ${b}, 0.88)`);
+          grad.addColorStop(0.42, `rgba(${r}, ${g}, ${b}, 0.20)`);
+          grad.addColorStop(0.72, `rgba(${r}, ${g}, ${b}, 0.06)`);
+          grad.addColorStop(1.0,  `rgba(${r}, ${g}, ${b}, 0)`);
+
+          octx.fillStyle = grad;
+          octx.fillRect(0, 0, size, size);
+          SPRITES[key] = off;
+        }
+      }
+      buildSoftSprites();
+
+      // =========================================================================
+      // 2. IOS SAFARI-READY PROCEDURAL WEB AUDIO MUSIC BOX + HARP CHIME
+      // =========================================================================
+      let audioCtx = null;
+      let isSoundOn = false;
+      let melodyTimer = null;
+      let noteIndex = 0;
+
+      const NOTE_FREQ = {
+        C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46,
+        G5: 783.99, A5: 880.00, B5: 987.77,
+        C6: 1046.50, D6: 1174.66, E6: 1318.51, F6: 1396.91, G6: 1567.98
+      };
+
+      const MELODY = [
+        { n: 'G5', d: 0.75, h: 'C5' }, { n: 'G5', d: 0.25 },
+        { n: 'A5', d: 1.0,  h: 'F5' }, { n: 'G5', d: 1.0,  h: 'C5' },
+        { n: 'C6', d: 1.0,  h: 'E5' }, { n: 'B5', d: 2.0,  h: 'G5' },
+
+        { n: 'G5', d: 0.75, h: 'G5' }, { n: 'G5', d: 0.25 },
+        { n: 'A5', d: 1.0,  h: 'F5' }, { n: 'G5', d: 1.0,  h: 'G5' },
+        { n: 'D6', d: 1.0,  h: 'G5' }, { n: 'C6', d: 2.0,  h: 'E5' },
+
+        { n: 'G5', d: 0.75, h: 'C5' }, { n: 'G5', d: 0.25 },
+        { n: 'G6', d: 1.0,  h: 'E5' }, { n: 'E6', d: 1.0,  h: 'C5' },
+        { n: 'C6', d: 1.0,  h: 'F5' }, { n: 'B5', d: 1.0,  h: 'D5' },
+        { n: 'A5', d: 2.0,  h: 'F5' },
+
+        { n: 'F6', d: 0.75, h: 'A5' }, { n: 'F6', d: 0.25 },
+        { n: 'E6', d: 1.0,  h: 'G5' }, { n: 'C6', d: 1.0,  h: 'E5' },
+        { n: 'D6', d: 1.0,  h: 'G5' }, { n: 'C6', d: 2.5,  h: 'C5' }
+      ];
+
+      function unlockAndInitAudio() {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const buffer = audioCtx.createBuffer(1, 1, 22050);
+          const source = audioCtx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(audioCtx.destination);
+          source.start(0);
+        } catch (err) {
+          console.warn('Web Audio unavailable:', err);
+        }
+      }
+
+      function playMusicBoxNote(freq, volume = 0.075, duration = 1.8, startDelay = 0) {
+        if (!audioCtx || !isSoundOn) return;
+        const now = audioCtx.currentTime + startDelay;
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        const over = audioCtx.createOscillator();
+        const overGain = audioCtx.createGain();
+        over.type = 'triangle';
+        over.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(volume, now + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        overGain.gain.setValueAtTime(0.0001, now);
+        overGain.gain.linearRampToValueAtTime(volume * 0.2, now + 0.014);
+        overGain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.45);
+
+        osc.connect(gain);
+        over.connect(overGain);
+        gain.connect(audioCtx.destination);
+        overGain.connect(audioCtx.destination);
+
+        osc.start(now);
+        over.start(now);
+        osc.stop(now + duration + 0.06);
+        over.stop(now + duration + 0.06);
+      }
+
+      // Magical rising harp/chime sparkle chord when the Gift Box opens!
+      function playGiftHarpChime() {
+        if (!audioCtx || !isSoundOn) return;
+        const arpeggio = [523.25, 659.25, 783.99, 987.77, 1046.50, 1318.51, 1567.98, 2093.00];
+        for (let i = 0; i < arpeggio.length; i++) {
+          playMusicBoxNote(arpeggio[i], 0.085, 2.2, i * 0.065);
+        }
+      }
+
+      function scheduleNextNote() {
+        if (!isSoundOn) return;
+        const beatMs = 480;
+        const step = MELODY[noteIndex];
+
+        if (step && NOTE_FREQ[step.n]) {
+          playMusicBoxNote(NOTE_FREQ[step.n], 0.072, 2.0);
+          if (step.h && NOTE_FREQ[step.h]) {
+            playMusicBoxNote(NOTE_FREQ[step.h] * 0.5, 0.032, 2.3);
+          }
+        }
+
+        noteIndex = (noteIndex + 1) % MELODY.length;
+        melodyTimer = setTimeout(scheduleNextNote, (step ? step.d : 1) * beatMs);
+      }
+
+      function setSoundState(enabled) {
+        unlockAndInitAudio();
+        isSoundOn = enabled;
+        soundBtn.classList.toggle('active-sound', isSoundOn);
+        soundOnIcon.classList.toggle('hidden', !isSoundOn);
+        soundOffIcon.classList.toggle('hidden', isSoundOn);
+
+        if (melodyTimer) {
+          clearTimeout(melodyTimer);
+          melodyTimer = null;
+        }
+        if (isSoundOn) {
+          scheduleNextNote();
+        }
+      }
+
+      // =========================================================================
+      // 3. BACKGROUND STARS, HORIZON SILHOUETTE & GENTLE FIREWORKS
+      // =========================================================================
+      function generateBackground() {
+        const starCount = Math.min(180, Math.floor((width * height) / 5600));
+        stars = [];
+        for (let i = 0; i < starCount; i++) {
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * (height * 0.88),
+            r: Math.random() * 1.15 + 0.3,
+            baseAlpha: Math.random() * 0.45 + 0.15,
+            speed: Math.random() * 1.8 + 0.5,
+            offset: Math.random() * Math.PI * 2
+          });
+        }
+
+        skylineBuildings = [];
+        let bx = 0;
+        while (bx < width) {
+          const bw = 16 + Math.random() * 40;
+          const bh = 10 + Math.random() * (height * 0.04);
+          skylineBuildings.push({ x: bx, y: height - bh, w: bw + 1, h: bh });
+          bx += bw;
+        }
+      }
+
+      function spawnFirework(x, y, isInteractive = false) {
+        const keys = ['gold', 'rose', 'cyan', 'lavender', 'champagne'];
+        const spriteKey = keys[Math.floor(Math.random() * keys.length)];
+        const count = isInteractive ? 24 : 16;
+        const particles = [];
+
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+          const spd = (isInteractive ? 1.7 : 1.2) + Math.random() * 1.3;
+          particles.push({
+            x, y,
+            px: x, py: y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            alpha: isInteractive ? 0.55 : 0.36,
+            decay: 0.012 + Math.random() * 0.008,
+            size: (1.05 + Math.random() * 0.7) * droneScale,
+            spriteKey
+          });
+        }
+        fireworks.push({ particles });
+      }
+
+      // =========================================================================
+      // 4. ADAPTIVE MULTI-LINE TEXT SAMPLER
+      // =========================================================================
+      function drawSpacedText(octx, text, cx, cy, letterSpacing) {
+        const chars = text.split('');
+        let totalW = 0;
+        const widths = chars.map((ch) => {
+          const w = octx.measureText(ch).width;
+          totalW += w;
+          return w;
+        });
+        totalW += letterSpacing * (chars.length - 1);
+
+        let curX = cx - totalW / 2;
+        for (let i = 0; i < chars.length; i++) {
+          octx.fillText(chars[i], curX + widths[i] / 2, cy);
+          curX += widths[i] + letterSpacing;
+        }
+      }
+
+      function sampleAdaptiveText(linesConfig, zoneTopRatio, zoneBottomRatio, maxWidthRatio, targetCount, baseDotScale) {
+        const off = document.createElement('canvas');
+        off.width = Math.max(1, Math.floor(width));
+        off.height = Math.max(1, Math.floor(height));
+        const octx = off.getContext('2d');
+
+        const zoneTop = height * zoneTopRatio;
+        const zoneBottom = height * zoneBottomRatio;
+        const zoneH = Math.max(40, zoneBottom - zoneTop);
+        const maxW = width * maxWidthRatio;
+        const cx = width / 2;
+
+        let totalWeight = 0;
+        for (let i = 0; i < linesConfig.length; i++) {
+          totalWeight += linesConfig[i].weight;
+        }
+
+        const lineGapRatio = 0.22;
+        const effectiveUnits = totalWeight + lineGapRatio * (linesConfig.length - 1);
+        const unitHeightPx = zoneH / effectiveUnits;
+
+        const computedLines = linesConfig.map((cfg) => {
+          let fs = unitHeightPx * cfg.weight;
+          octx.font = `900 ${fs}px "Montserrat", "Arial Black", sans-serif`;
+          const spacing = fs * cfg.spacing;
+          const chars = cfg.text.split('');
+          let measuredW = spacing * (chars.length - 1);
+          for (let c = 0; c < chars.length; c++) {
+            measuredW += octx.measureText(chars[c]).width;
+          }
+          if (measuredW > maxW && measuredW > 0) {
+            fs *= (maxW / measuredW);
+          }
+          return { ...cfg, fontSize: fs };
+        });
+
+        let totalBlockH = 0;
+        for (let i = 0; i < computedLines.length; i++) {
+          totalBlockH += computedLines[i].fontSize;
+          if (i < computedLines.length - 1) {
+            totalBlockH += computedLines[i].fontSize * lineGapRatio;
+          }
+        }
+        let curY = zoneTop + (zoneH - totalBlockH) / 2;
+
+        for (let i = 0; i < computedLines.length; i++) {
+          computedLines[i].y = curY + computedLines[i].fontSize * 0.5;
+          curY += computedLines[i].fontSize * (1 + lineGapRatio);
+        }
+
+        octx.textAlign = 'center';
+        octx.textBaseline = 'middle';
+        octx.fillStyle = '#ffffff';
+
+        let step = width < 480 ? 4 : (width < 900 ? 5 : 6);
+        let allPts = [];
+
+        for (let attempt = 0; attempt < 10; attempt++) {
+          allPts = [];
+          for (let i = 0; i < computedLines.length; i++) {
+            const ln = computedLines[i];
+            octx.clearRect(0, 0, off.width, off.height);
+            octx.font = `900 ${ln.fontSize}px "Montserrat", "Arial Black", sans-serif`;
+            drawSpacedText(octx, ln.text, cx, ln.y, ln.fontSize * ln.spacing);
+
+            const data = octx.getImageData(0, 0, off.width, off.height).data;
+            const yStart = Math.max(0, Math.floor(ln.y - ln.fontSize * 0.75));
+            const yEnd = Math.min(off.height, Math.ceil(ln.y + ln.fontSize * 0.75));
+
+            for (let y = yStart; y < yEnd; y += step) {
+              for (let x = 0; x < off.width; x += step) {
+                if (data[(y * off.width + x) * 4 + 3] > 140) {
+                  allPts.push({
+                    x, y,
+                    sprite: ((x + y) % 3 === 0) ? ln.spriteB : ln.spriteA,
+                    size: ln.dotSize * baseDotScale * droneScale
+                  });
+                }
+              }
+            }
+          }
+          if (allPts.length <= targetCount * 1.18 || step >= 14) break;
+          step += 1;
+        }
+
+        const result = [];
+        if (allPts.length === 0) return result;
+        for (let i = 0; i < targetCount; i++) {
+          const idx = Math.floor((i * allPts.length) / targetCount);
+          result.push(allPts[idx]);
+        }
+        return result;
+      }
+
+      // =========================================================================
+      // 5. EXPRESSIVE EYE PORTRAIT (LOCKED 1.65:1 ASPECT RATIO)
+      // =========================================================================
+      function computePortraitBox() {
+        const aspect = 1.65;
+        let zoneTop, zoneBottom, maxW;
+
+        if (isPortrait) {
+          zoneTop = height * 0.13;
+          zoneBottom = height * 0.46;
+          maxW = width * 0.90;
+        } else {
+          zoneTop = height * 0.11;
+          zoneBottom = height * 0.50;
+          maxW = width * 0.58;
+        }
+
+        const zoneH = Math.max(60, zoneBottom - zoneTop);
+        let w = maxW;
+        let h = w / aspect;
+        if (h > zoneH) {
+          h = zoneH;
+          w = h * aspect;
+        }
+
+        portraitBox = {
+          x: (width - w) / 2,
+          y: zoneTop + (zoneH - h) / 2,
+          w,
+          h
+        };
+      }
+
+      function generateEyePortraitTargets(targetCount) {
+        computePortraitBox();
+        const { x: bx, y: by, w: bw, h: bh } = portraitBox;
+        const aspect = bw / bh;
+        const toX = (u) => bx + u * bw;
+        const toY = (v) => by + v * bh;
+        const pts = [];
+        const s = droneScale;
+
+        function addQuad(u0, v0, u1, v1, u2, v2, count, sprite, size, alpha = 0.88, glint = false) {
+          for (let i = 0; i <= count; i++) {
+            const t = i / count;
+            const mt = 1 - t;
+            const u = mt * mt * u0 + 2 * mt * t * u1 + t * t * u2;
+            const v = mt * mt * v0 + 2 * mt * t * v1 + t * t * v2;
+            pts.push({ x: toX(u), y: toY(v), sprite, size: size * s, alpha, glint });
+          }
+        }
+
+        function addCubic(u0, v0, u1, v1, u2, v2, u3, v3, count, sprite, size, alpha = 0.88) {
+          for (let i = 0; i <= count; i++) {
+            const t = i / count;
+            const mt = 1 - t;
+            const u = mt*mt*mt*u0 + 3*mt*mt*t*u1 + 3*mt*t*t*u2 + t*t*t*u3;
+            const v = mt*mt*mt*v0 + 3*mt*mt*t*v1 + 3*mt*t*t*v2 + t*t*t*v3;
+            pts.push({ x: toX(u), y: toY(v), sprite, size: size * s, alpha, glint: false });
+          }
+        }
+
+        function addRing(cu, cv, ru, rv, count, sprite, size, alpha = 0.90, glint = false) {
+          for (let i = 0; i < count; i++) {
+            const a = (i / count) * Math.PI * 2;
+            pts.push({
+              x: toX(cu + Math.cos(a) * ru),
+              y: toY(cv + Math.sin(a) * rv),
+              sprite, size: size * s, alpha, glint
+            });
+          }
+        }
+
+        // 1. Forehead Bindi
+        addRing(0.20, 0.10, 0.014, 0.023, 12, 'gold', 1.55, 0.90, true);
+        pts.push({ x: toX(0.20), y: toY(0.10), sprite: 'ruby', size: 1.65 * s, alpha: 0.92, glint: false });
+
+        // 2. Left Eyebrow
+        for (let l = 0; l < 2; l++) {
+          const dv = (l - 0.5) * 0.015;
+          addQuad(0.01, 0.23 + dv, 0.08, 0.21 + dv, 0.15, 0.27 + dv * 0.5, 11, l === 0 ? 'taupe' : 'gold', 1.4, 0.80);
+        }
+
+        // 3. Right Eyebrow
+        for (let l = 0; l < 3; l++) {
+          const dv = (l - 1) * 0.014;
+          const sp = l === 1 ? 'gold' : 'taupe';
+          addCubic(0.34, 0.25 + dv * 0.7, 0.52, 0.15 + dv, 0.76, 0.21 + dv * 0.8, 0.96, 0.36 + dv * 0.3, 24, sp, 1.4, 0.80);
+        }
+
+        // 4. Left Eye
+        addQuad(0.01, 0.43, 0.085, 0.36, 0.175, 0.50, 18, 'champagne', 1.6, 0.90);
+        addQuad(0.015, 0.48, 0.085, 0.545, 0.175, 0.51, 16, 'silver', 1.5, 0.86);
+        addQuad(0.02, 0.42, 0.005, 0.38, 0.00, 0.35, 3, 'champagne', 1.25, 0.78);
+        addQuad(0.055, 0.39, 0.045, 0.34, 0.04, 0.31, 3, 'champagne', 1.25, 0.78);
+
+        const lIrisU = 0.078, lIrisV = 0.46;
+        const lRu = 0.038, lRv = lRu * aspect;
+        for (let ring = 0; ring < 2; ring++) {
+          const frac = 0.62 + ring * 0.32;
+          const cnt = 14 + ring * 4;
+          const sp = ring === 1 ? 'amber' : 'honey';
+          for (let a = 0; a < cnt; a++) {
+            const ang = (a / cnt) * Math.PI * 2;
+            const u = lIrisU + Math.cos(ang) * lRu * frac;
+            const v = lIrisV + Math.sin(ang) * lRv * frac;
+            if (v > 0.395 && v < 0.525) {
+              pts.push({ x: toX(u), y: toY(v), sprite: sp, size: 1.45 * s, alpha: 0.88, glint: false });
+            }
+          }
+        }
+        pts.push({ x: toX(0.070), y: toY(0.438), sprite: 'white', size: 1.85 * s, alpha: 0.96, glint: true });
+
+        // 5. Right Eye (Hero Focal Point)
+        addQuad(0.45, 0.49, 0.62, 0.37, 0.81, 0.51, 20, 'rosegold', 1.25, 0.62);
+        addCubic(0.435, 0.59, 0.52, 0.44, 0.70, 0.45, 0.83, 0.62, 36, 'champagne', 1.7, 0.92);
+
+        const upperLashes = [
+          [0.48, 0.53, 0.46, 0.47, 0.45, 0.42],
+          [0.53, 0.485, 0.515, 0.415, 0.505, 0.365],
+          [0.585, 0.46, 0.585, 0.385, 0.59, 0.34],
+          [0.645, 0.465, 0.66, 0.395, 0.68, 0.355],
+          [0.705, 0.49, 0.735, 0.435, 0.765, 0.405],
+          [0.765, 0.54, 0.805, 0.495, 0.835, 0.48]
+        ];
+        for (let l = 0; l < upperLashes.length; l++) {
+          const [u0, v0, u1, v1, u2, v2] = upperLashes[l];
+          addQuad(u0, v0, u1, v1, u2, v2, 4, 'silver', 1.3, 0.80);
+        }
+
+        addQuad(0.435, 0.595, 0.62, 0.675, 0.83, 0.625, 32, 'silver', 1.62, 0.90);
+
+        const lowerLashes = [
+          [0.54, 0.648, 0.53, 0.688, 0.52, 0.708],
+          [0.62, 0.668, 0.62, 0.708, 0.62, 0.728],
+          [0.71, 0.658, 0.725, 0.698, 0.74, 0.715]
+        ];
+        for (let l = 0; l < lowerLashes.length; l++) {
+          const [u0, v0, u1, v1, u2, v2] = lowerLashes[l];
+          addQuad(u0, v0, u1, v1, u2, v2, 3, 'rosegold', 1.15, 0.65);
+        }
+
+        const rIrisU = 0.618, rIrisV = 0.558;
+        const rRu = 0.075, rRv = rRu * aspect;
+        const irisRings = [
+          { frac: 1.00, cnt: 30, sp: 'copper', sz: 1.60, al: 0.90 },
+          { frac: 0.79, cnt: 24, sp: 'amber',  sz: 1.52, al: 0.88 },
+          { frac: 0.58, cnt: 18, sp: 'honey',  sz: 1.42, al: 0.84 }
+        ];
+        for (let r = 0; r < irisRings.length; r++) {
+          const ring = irisRings[r];
+          for (let a = 0; a < ring.cnt; a++) {
+            const ang = (a / ring.cnt) * Math.PI * 2 + r * 0.2;
+            const u = rIrisU + Math.cos(ang) * rRu * ring.frac;
+            const v = rIrisV + Math.sin(ang) * rRv * ring.frac;
+            if (v > 0.475 && v < 0.652) {
+              pts.push({ x: toX(u), y: toY(v), sprite: ring.sp, size: ring.sz * s, alpha: ring.al, glint: false });
+            }
+          }
+        }
+        pts.push({ x: toX(0.592), y: toY(0.525), sprite: 'white', size: 2.0 * s, alpha: 0.98, glint: true });
+
+        // 6. Cheek Mole / Til
+        addRing(0.92, 0.82, 0.013, 0.021, 9, 'rosegold', 1.5, 0.88, true);
+        pts.push({ x: toX(0.92), y: toY(0.82), sprite: 'copper', size: 1.25 * s, alpha: 0.65, glint: false });
+
+        const result = [];
+        if (pts.length === 0) return result;
+        for (let i = 0; i < targetCount; i++) {
+          const idx = Math.floor((i * pts.length) / targetCount);
+          result.push(pts[idx]);
+        }
+        return result;
+      }
+
+      function drawPortraitContourAssist(assistAlpha) {
+        if (assistAlpha <= 0.005) return;
+        const { x: bx, y: by, w: bw, h: bh } = portraitBox;
+        const aspect = bw / bh;
+        const toX = (u) => bx + u * bw;
+        const toY = (v) => by + v * bh;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.strokeStyle = `rgba(232, 218, 192, ${(assistAlpha * 0.21).toFixed(3)})`;
+        ctx.lineWidth = Math.max(1.0, bw * 0.0034);
+
+        ctx.beginPath();
+        ctx.moveTo(toX(0.435), toY(0.59));
+        ctx.bezierCurveTo(toX(0.52), toY(0.44), toX(0.70), toY(0.45), toX(0.83), toY(0.62));
+        ctx.quadraticCurveTo(toX(0.62), toY(0.675), toX(0.435), toY(0.595));
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(toX(0.01), toY(0.43));
+        ctx.quadraticCurveTo(toX(0.085), toY(0.36), toX(0.175), toY(0.50));
+        ctx.quadraticCurveTo(toX(0.085), toY(0.545), toX(0.015), toY(0.48));
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(218, 185, 130, ${(assistAlpha * 0.18).toFixed(3)})`;
+        ctx.lineWidth = Math.max(1.2, bw * 0.0046);
+        ctx.beginPath();
+        ctx.moveTo(toX(0.34), toY(0.25));
+        ctx.bezierCurveTo(toX(0.52), toY(0.15), toX(0.76), toY(0.21), toX(0.96), toY(0.36));
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(toX(0.01), toY(0.23));
+        ctx.quadraticCurveTo(toX(0.08), toY(0.21), toX(0.15), toY(0.27));
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(205, 135, 65, ${(assistAlpha * 0.18).toFixed(3)})`;
+        ctx.lineWidth = Math.max(1.0, bw * 0.0034);
+        ctx.beginPath();
+        ctx.ellipse(toX(0.618), toY(0.558), 0.075 * bw, 0.075 * aspect * bh, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(toX(0.078), toY(0.46), 0.038 * bw, 0.038 * aspect * bh, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = `rgba(20, 8, 12, ${(assistAlpha * 0.55).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(toX(0.20), toY(0.10), 0.012 * bw, 0.020 * bh, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(toX(0.92), toY(0.82), 0.011 * bw, 0.018 * bh, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 6. PHASE 4 TOP BANNER & SHIMMERING CRESCENT HALO DRONES
+      // =========================================================================
+      function generatePhase4HaloTargets(count) {
+        const pts = [];
+        const cx = width / 2;
+        const archCy = height * 0.24;
+        const rx = Math.min(width * 0.45, 420);
+        const ry = height * 0.115;
+
+        for (let i = 0; i < count; i++) {
+          const t = i / count;
+          // Double shimmering celestial arch framing the upper sky banner
+          const layer = i % 2;
+          const angle = Math.PI + t * Math.PI;
+          const spreadR = 1 + (layer * 0.12) + (Math.sin(i * 7.3) * 0.05);
+          const x = cx + Math.cos(angle) * rx * spreadR;
+          const y = archCy + Math.sin(angle) * ry * spreadR - height * 0.02;
+          const sprites = ['gold', 'champagne', 'lavender', 'rose', 'white'];
+          pts.push({
+            x, y,
+            sprite: sprites[i % sprites.length],
+            size: (1.25 + (i % 3) * 0.25) * droneScale,
+            alpha: 0.55 + (i % 4) * 0.1,
+            glint: i % 5 === 0
+          });
+        }
+        return pts;
+      }
+
+      // =========================================================================
+      // 7. PHASE 4: INTERACTIVE GLOWING GIFT BOX & ABUNDANT PROCEDURAL FLOWERS
+      // =========================================================================
+      function computeGiftBoxGeom() {
+        const boxW = Math.min(width * (isPortrait ? 0.34 : 0.17), 156);
+        const boxH = boxW * 0.82;
+        const cx = width / 2;
+        // Centered cleanly in lower-middle sky (58%-82% Y)
+        const cy = height * (isPortrait ? 0.67 : 0.66);
+        giftBoxGeom = { cx, cy, w: boxW, h: boxH };
+      }
+
+      // 5 Distinct Procedural Multi-Petal Canvas Flower Renderers
+      function drawDetailedFlower(f) {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+        ctx.scale(f.scale, f.scale);
+        ctx.globalAlpha = Math.max(0, Math.min(1, f.alpha));
+
+        const r = f.size;
+
+        if (f.type === 0) {
+          // 1. VELVET ROSE (layered spiral petals in crimson / deep pink / blush)
+          for (let ring = 0; ring < 3; ring++) {
+            const pCount = 6 - ring;
+            const ringR = r * (1.0 - ring * 0.26);
+            ctx.fillStyle = f.colors[ring];
+            for (let i = 0; i < pCount; i++) {
+              const a = (i / pCount) * Math.PI * 2 + ring * 0.55;
+              ctx.save();
+              ctx.rotate(a);
+              ctx.beginPath();
+              ctx.arc(ringR * 0.42, 0, ringR * 0.52, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+          // Soft inner highlight bud
+          ctx.fillStyle = f.centerColor;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (f.type === 1) {
+          // 2. GOLDEN SUNFLOWER / MARIGOLD (ring of warm golden petals + textured amber center)
+          const pCount = 12;
+          for (let i = 0; i < pCount; i++) {
+            const a = (i / pCount) * Math.PI * 2;
+            ctx.save();
+            ctx.rotate(a);
+            ctx.fillStyle = i % 2 === 0 ? f.colors[0] : f.colors[1];
+            ctx.beginPath();
+            ctx.ellipse(r * 0.58, 0, r * 0.46, r * 0.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.fillStyle = f.centerColor;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255, 226, 138, 0.55)';
+          for (let d = 0; d < 6; d++) {
+            const a = (d / 6) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.arc(Math.cos(a) * r * 0.18, Math.sin(a) * r * 0.18, r * 0.055, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (f.type === 2) {
+          // 3. BLUSH CHERRY BLOSSOM / COSMOS (5 delicate notched petals + golden stamens)
+          const pCount = 5;
+          for (let i = 0; i < pCount; i++) {
+            const a = (i / pCount) * Math.PI * 2;
+            ctx.save();
+            ctx.rotate(a);
+            ctx.fillStyle = f.colors[0];
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(r * 0.35, -r * 0.45, r * 0.95, -r * 0.38, r * 0.95, -r * 0.08);
+            ctx.lineTo(r * 0.76, 0);
+            ctx.lineTo(r * 0.95, r * 0.08);
+            ctx.bezierCurveTo(r * 0.95, r * 0.38, r * 0.35, r * 0.45, 0, 0);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.fillStyle = f.centerColor;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (f.type === 3) {
+          // 4. ROYAL LAVENDER / LILAC BLOOM (6 soft violet pointed petals + cream center)
+          const pCount = 6;
+          for (let i = 0; i < pCount; i++) {
+            const a = (i / pCount) * Math.PI * 2;
+            ctx.save();
+            ctx.rotate(a);
+            ctx.fillStyle = i % 2 === 0 ? f.colors[0] : f.colors[1];
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(r * 0.5, -r * 0.34, r * 1.0, 0);
+            ctx.quadraticCurveTo(r * 0.5, r * 0.34, 0, 0);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.fillStyle = f.centerColor;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // 5. WARM PEACH / CORAL DAHLIA (double-ring crisp petals)
+          for (let ring = 0; ring < 2; ring++) {
+            const pCount = ring === 0 ? 10 : 8;
+            const ringR = ring === 0 ? r * 0.95 : r * 0.62;
+            ctx.fillStyle = f.colors[ring];
+            for (let i = 0; i < pCount; i++) {
+              const a = (i / pCount) * Math.PI * 2 + ring * 0.32;
+              ctx.save();
+              ctx.rotate(a);
+              ctx.beginPath();
+              ctx.ellipse(ringR * 0.52, 0, ringR * 0.48, ringR * 0.22, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+          ctx.fillStyle = f.centerColor;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawLeafOrPetal(p) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.scale(Math.cos(p.flip) * 0.7 + 0.3, 1);
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha));
+        ctx.fillStyle = p.color;
+
+        if (p.isLeaf) {
+          ctx.beginPath();
+          ctx.moveTo(-p.size, 0);
+          ctx.quadraticCurveTo(0, -p.size * 0.58, p.size, 0);
+          ctx.quadraticCurveTo(0, p.size * 0.58, -p.size, 0);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(220, 255, 225, 0.35)';
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(-p.size * 0.8, 0);
+          ctx.lineTo(p.size * 0.8, 0);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      const FLOWER_THEMES = [
+        // 0: Velvet Roses
+        { type: 0, colors: ['#b81d4a', '#e03e6b', '#ff85a8'], centerColor: '#ffd6e0' },
+        { type: 0, colors: ['#9e1b3b', '#d9486b', '#f79bb4'], centerColor: '#ffe5ec' },
+        // 1: Golden Sunflowers / Marigolds
+        { type: 1, colors: ['#f5b700', '#ffcf48'], centerColor: '#5c3214' },
+        // 2: Blush Cherry Blossoms
+        { type: 2, colors: ['#ffb8d1', '#ffe3ed'], centerColor: '#f6c85f' },
+        { type: 2, colors: ['#fff0f5', '#ffd1e3'], centerColor: '#f2b84b' },
+        // 3: Royal Lavender / Lilac
+        { type: 3, colors: ['#b185f0', '#d1b3ff'], centerColor: '#fff4d2' },
+        // 4: Warm Peach / Coral Dahlias
+        { type: 4, colors: ['#ff7e67', '#ffb09c'], centerColor: '#ffe699' }
+      ];
+
+      function spawnFlowerBurst(flowerCount, petalCount, speedMult = 1.0) {
+        const { cx, cy, w, h } = giftBoxGeom;
+        const originY = cy - h * 0.25;
+
+        // Golden shockwave ring
+        giftShockwaves.push({
+          x: cx,
+          y: originY,
+          r: w * 0.2,
+          maxR: Math.max(width, height) * 0.45,
+          alpha: 0.72
+        });
+
+        // Cap total entities for rock-solid 60fps on mobile Safari
+        if (flowers.length > 135) flowers.splice(0, flowers.length - 90);
+        if (petals.length > 160) petals.splice(0, petals.length - 100);
+
+        for (let i = 0; i < flowerCount; i++) {
+          const theme = FLOWER_THEMES[Math.floor(Math.random() * FLOWER_THEMES.length)];
+          const spreadAngle = -Math.PI / 2 + (Math.random() - 0.5) * 1.45;
+          const power = (5.2 + Math.random() * 6.8) * speedMult * (isPortrait ? 0.92 : 1.05);
+
+          flowers.push({
+            x: cx + (Math.random() - 0.5) * w * 0.55,
+            y: originY + (Math.random() - 0.5) * 12,
+            vx: Math.cos(spreadAngle) * power * (0.7 + Math.random() * 0.5),
+            vy: Math.sin(spreadAngle) * power - (1.8 + Math.random() * 2.2),
+            gravity: 0.085 + Math.random() * 0.045,
+            drag: 0.986,
+            swayPhase: Math.random() * Math.PI * 2,
+            swaySpeed: 1.6 + Math.random() * 1.6,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.06,
+            size: (11 + Math.random() * 11) * droneScale,
+            scale: 0.18,
+            targetScale: 0.82 + Math.random() * 0.42,
+            alpha: 1,
+            life: 0,
+            maxLife: 7.5 + Math.random() * 4.5,
+            type: theme.type,
+            colors: theme.colors,
+            centerColor: theme.centerColor
+          });
+        }
+
+        const petalColors = ['#ff85a8', '#ffd1e3', '#ffcf48', '#d1b3ff', '#ffb09c', '#fff0f5'];
+        const leafColors = ['#2d9d6a', '#3cb878', '#1f7a52'];
+
+        for (let i = 0; i < petalCount; i++) {
+          const isLeaf = i % 3 === 0;
+          const spreadAngle = -Math.PI / 2 + (Math.random() - 0.5) * 1.75;
+          const power = (4.5 + Math.random() * 7.5) * speedMult;
+
+          petals.push({
+            x: cx + (Math.random() - 0.5) * w * 0.6,
+            y: originY,
+            vx: Math.cos(spreadAngle) * power,
+            vy: Math.sin(spreadAngle) * power - 1.5,
+            gravity: 0.055 + Math.random() * 0.035,
+            drag: 0.982,
+            swayPhase: Math.random() * Math.PI * 2,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.1,
+            flip: Math.random() * Math.PI * 2,
+            vFlip: 0.05 + Math.random() * 0.07,
+            size: (isLeaf ? (7 + Math.random() * 6) : (4.5 + Math.random() * 5)) * droneScale,
+            color: isLeaf
+              ? leafColors[Math.floor(Math.random() * leafColors.length)]
+              : petalColors[Math.floor(Math.random() * petalColors.length)],
+            isLeaf,
+            alpha: 0.95,
+            life: 0,
+            maxLife: 6.5 + Math.random() * 4.0
+          });
+        }
+      }
+
+      function openGiftBox() {
+        if (giftOpened) {
+          // Already open -> unleash another joyful mega-burst!
+          playGiftHarpChime();
+          spawnFlowerBurst(34, 42, 1.05);
+          return;
+        }
+        giftOpened = true;
+        giftOpenTime = performance.now() / 1000;
+        giftPrompt.classList.remove('visible');
+        playGiftHarpChime();
+
+        // Multi-wave abundant flower eruption (75+ flowers & 85+ petals/leaves)
+        spawnFlowerBurst(48, 55, 1.12);
+        setTimeout(() => {
+          if (currentPhase === 4 && giftOpened) spawnFlowerBurst(28, 35, 0.95);
+        }, 320);
+
+        setTimeout(() => {
+          if (currentPhase === 4 && giftOpened) giftFinaleUI.classList.add('visible');
+        }, 900);
+      }
+
+      function updateAndDrawFlowers(dt, timeSec) {
+        // Golden shockwaves
+        for (let i = giftShockwaves.length - 1; i >= 0; i--) {
+          const sw = giftShockwaves[i];
+          sw.r += (sw.maxR - sw.r) * 0.09 + 2;
+          sw.alpha -= dt * 0.85;
+          if (sw.alpha <= 0) {
+            giftShockwaves.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.strokeStyle = `rgba(255, 224, 150, ${sw.alpha.toFixed(3)})`;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Loose petals & emerald leaves
+        for (let i = petals.length - 1; i >= 0; i--) {
+          const p = petals[i];
+          p.life += dt;
+          if (p.life > p.maxLife || p.y > height + 40) {
+            petals.splice(i, 1);
+            continue;
+          }
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          // Gentle horizontal air-sway once falling
+          if (p.vy > 0) {
+            p.x += Math.sin(timeSec * 2.4 + p.swayPhase) * 0.65;
+          }
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          p.flip += p.vFlip;
+
+          const fadeStart = p.maxLife * 0.72;
+          if (p.life > fadeStart) {
+            p.alpha = Math.max(0, 1 - (p.life - fadeStart) / (p.maxLife - fadeStart));
+          }
+          drawLeafOrPetal(p);
+        }
+
+        // Rich multi-petal flowers
+        for (let i = flowers.length - 1; i >= 0; i--) {
+          const f = flowers[i];
+          f.life += dt;
+          if (f.life > f.maxLife || f.y > height + 60) {
+            flowers.splice(i, 1);
+            continue;
+          }
+          f.scale += (f.targetScale - f.scale) * 0.14;
+          f.vx *= f.drag;
+          f.vy = f.vy * f.drag + f.gravity;
+          if (f.vy > 0) {
+            f.x += Math.sin(timeSec * f.swaySpeed + f.swayPhase) * 0.55;
+            // Slow terminal velocity for dreamy floating descent
+            if (f.vy > 1.85) f.vy = 1.85;
+          }
+          f.x += f.vx;
+          f.y += f.vy;
+          f.rot += f.vRot;
+
+          const fadeStart = f.maxLife * 0.75;
+          if (f.life > fadeStart) {
+            f.alpha = Math.max(0, 1 - (f.life - fadeStart) / (f.maxLife - fadeStart));
+          }
+          drawDetailedFlower(f);
+        }
+      }
+
+      function drawGiftBox(elapsed, timeSec) {
+        if (elapsed < PHASE4_TIME + 0.4) return;
+        const enterT = Math.min(1, (elapsed - (PHASE4_TIME + 0.4)) / 1.3);
+        const easedEnter = easeOutCubic(enterT);
+
+        const { cx, cy: targetCy, w, h } = giftBoxGeom;
+        const floatY = Math.sin(timeSec * 2.2) * 4;
+        const cy = lerp(height + h, targetCy, easedEnter) + floatY;
+
+        // Playful anticipatory wobble before opening
+        let wobbleRot = 0;
+        if (!giftOpened && enterT >= 0.95) {
+          wobbleRot = Math.sin(timeSec * 6.5) * 0.038 * (0.5 + 0.5 * Math.sin(timeSec * 1.8));
+        }
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(wobbleRot);
+
+        // Soft ambient moonlight glow beneath box
+        const glowGrad = ctx.createRadialGradient(0, h * 0.15, w * 0.1, 0, h * 0.15, w * 1.15);
+        glowGrad.addColorStop(0, giftOpened ? 'rgba(255, 210, 130, 0.34)' : 'rgba(235, 150, 180, 0.24)');
+        glowGrad.addColorStop(0.6, 'rgba(180, 90, 130, 0.08)');
+        glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = glowGrad;
+        ctx.beginPath();
+        ctx.arc(0, h * 0.15, w * 1.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Box Base (Royal Velvet Rose / Burgundy with 3D shading)
+        const baseGrad = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
+        baseGrad.addColorStop(0, '#6b1233');
+        baseGrad.addColorStop(0.32, '#9e1f4d');
+        baseGrad.addColorStop(0.68, '#b5285b');
+        baseGrad.addColorStop(1, '#5c0e2a');
+
+        const rCorner = 10;
+        ctx.fillStyle = baseGrad;
+        ctx.beginPath();
+        ctx.roundRect(-w / 2, -h * 0.32, w, h * 0.82, rCorner);
+        ctx.fill();
+
+        // Subtle satin border
+        ctx.strokeStyle = 'rgba(245, 208, 132, 0.38)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Vertical Satin Gold Ribbon on Base
+        const ribW = w * 0.18;
+        const ribGrad = ctx.createLinearGradient(-ribW / 2, 0, ribW / 2, 0);
+        ribGrad.addColorStop(0, '#b8862b');
+        ribGrad.addColorStop(0.45, '#ffe599');
+        ribGrad.addColorStop(0.75, '#e6b84c');
+        ribGrad.addColorStop(1, '#996b1d');
+        ctx.fillStyle = ribGrad;
+        ctx.fillRect(-ribW / 2, -h * 0.32, ribW, h * 0.82);
+
+        // Glowing interior light when opened
+        if (giftOpened) {
+          const innerGlow = ctx.createRadialGradient(0, -h * 0.32, 2, 0, -h * 0.32, w * 0.65);
+          innerGlow.addColorStop(0, 'rgba(255, 240, 190, 0.88)');
+          innerGlow.addColorStop(0.5, 'rgba(255, 185, 205, 0.35)');
+          innerGlow.addColorStop(1, 'rgba(255, 185, 205, 0)');
+          ctx.fillStyle = innerGlow;
+          ctx.beginPath();
+          ctx.ellipse(0, -h * 0.32, w * 0.48, h * 0.14, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Box Lid + Sculpted Metallic-Gold Bow
+        let lidY = -h * 0.46;
+        let lidX = 0;
+        let lidRot = 0;
+        let lidAlpha = 1;
+
+        if (giftOpened) {
+          const openElapsed = Math.max(0, timeSec - giftOpenTime);
+          const popT = Math.min(1, openElapsed / 0.85);
+          const easedPop = easeOutCubic(popT);
+          lidX = easedPop * w * 0.72;
+          lidY = -h * 0.46 - Math.sin(popT * Math.PI) * h * 0.9 - easedPop * h * 0.25;
+          lidRot = easedPop * 0.65;
+          lidAlpha = Math.max(0, 1 - Math.max(0, (openElapsed - 0.55) / 0.65));
+        }
+
+        if (lidAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = lidAlpha;
+          ctx.translate(lidX, lidY);
+          ctx.rotate(lidRot);
+
+          const lidW = w * 1.09;
+          const lidH = h * 0.25;
+          const lidGrad = ctx.createLinearGradient(-lidW / 2, 0, lidW / 2, 0);
+          lidGrad.addColorStop(0, '#781539');
+          lidGrad.addColorStop(0.45, '#bd2b60');
+          lidGrad.addColorStop(1, '#63102e');
+
+          ctx.fillStyle = lidGrad;
+          ctx.beginPath();
+          ctx.roundRect(-lidW / 2, 0, lidW, lidH, 7);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(245, 208, 132, 0.48)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          // Gold ribbon across lid
+          ctx.fillStyle = ribGrad;
+          ctx.fillRect(-ribW / 2, 0, ribW, lidH);
+
+          // Sculpted Metallic-Gold Bow Loops on top
+          ctx.fillStyle = '#f5ce6e';
+          ctx.strokeStyle = '#fff0be';
+          ctx.lineWidth = 1.4;
+
+          // Left bow loop
+          ctx.beginPath();
+          ctx.moveTo(0, 2);
+          ctx.bezierCurveTo(-w * 0.28, -h * 0.34, -w * 0.36, -h * 0.02, -4, 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Right bow loop
+          ctx.beginPath();
+          ctx.moveTo(0, 2);
+          ctx.bezierCurveTo(w * 0.28, -h * 0.34, w * 0.36, -h * 0.02, 4, 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Center bow knot
+          ctx.fillStyle = '#ffe599';
+          ctx.beginPath();
+          ctx.arc(0, 0, ribW * 0.38, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 8. ADAPTIVE FORMATION TARGETS (ALL 4 PHASES, SMOOTH RESIZE)
+      // =========================================================================
+      function computeAllTargets() {
+        // Phase 2 Wish Text
+        const phase2Lines = isPortrait
+          ? [
+              { text: 'HAPPY',    weight: 1.0,  spacing: 0.06, spriteA: 'gold', spriteB: 'champagne', dotSize: 1.7 },
+              { text: 'BIRTHDAY', weight: 1.0,  spacing: 0.05, spriteA: 'gold', spriteB: 'champagne', dotSize: 1.7 },
+              { text: 'DIYA',     weight: 1.38, spacing: 0.08, spriteA: 'rose', spriteB: 'rosegold',  dotSize: 1.95 }
+            ]
+          : [
+              { text: 'HAPPY BIRTHDAY', weight: 1.0,  spacing: 0.06, spriteA: 'gold', spriteB: 'champagne', dotSize: 1.75 },
+              { text: 'DIYA',           weight: 1.48, spacing: 0.09, spriteA: 'rose', spriteB: 'rosegold',  dotSize: 2.0 }
+            ];
+
+        const textPhase2 = isPortrait
+          ? sampleAdaptiveText(phase2Lines, 0.22, 0.72, 0.86, TOTAL_DRONES, 1.04)
+          : sampleAdaptiveText(phase2Lines, 0.24, 0.68, 0.72, TOTAL_DRONES, 1.04);
+
+        // Phase 3 Lower Text
+        const phase3Lines = (isPortrait && width < 400)
+          ? [
+              { text: 'HAPPY',    weight: 1.0,  spacing: 0.05, spriteA: 'gold', spriteB: 'champagne', dotSize: 1.55 },
+              { text: 'BIRTHDAY', weight: 1.0,  spacing: 0.04, spriteA: 'gold', spriteB: 'champagne', dotSize: 1.55 },
+              { text: 'DIYA',     weight: 1.32, spacing: 0.08, spriteA: 'rose', spriteB: 'rosegold',  dotSize: 1.75 }
+            ]
+          : [
+              { text: 'HAPPY BIRTHDAY', weight: 1.0,  spacing: 0.055, spriteA: 'gold', spriteB: 'champagne', dotSize: 1.6 },
+              { text: 'DIYA',           weight: 1.42, spacing: 0.085, spriteA: 'rose', spriteB: 'rosegold',  dotSize: 1.82 }
+            ];
+
+        const textPhase3Lower = isPortrait
+          ? sampleAdaptiveText(phase3Lines, 0.51, 0.71, 0.86, LOWER_TEXT_DRONES, 0.94)
+          : sampleAdaptiveText(phase3Lines, 0.55, 0.73, 0.65, LOWER_TEXT_DRONES, 0.92);
+
+        const portraitPhase3 = generateEyePortraitTargets(PORTRAIT_DRONES);
+
+        // Phase 4 Upper Sky Banner (14%-32% Y) + Shimmering Starlight Crescent Halo
+        const phase4BannerLines = [
+          { text: 'HAPPY BIRTHDAY', weight: 1.0,  spacing: 0.055, spriteA: 'gold', spriteB: 'champagne', dotSize: 1.55 },
+          { text: 'DIYA',           weight: 1.38, spacing: 0.085, spriteA: 'rose', spriteB: 'rosegold',  dotSize: 1.8 }
+        ];
+        const textPhase4Banner = sampleAdaptiveText(
+          phase4BannerLines,
+          0.14,
+          0.32,
+          isPortrait ? 0.86 : 0.62,
+          BANNER_TEXT_DRONES,
+          0.95
+        );
+        const haloPhase4 = generatePhase4HaloTargets(BANNER_HALO_DRONES);
+
+        const globeRadius = isPortrait ? (width * 0.36) : (Math.min(width, height) * 0.28);
+        computeGiftBoxGeom();
+
+        return { textPhase2, textPhase3Lower, portraitPhase3, textPhase4Banner, haloPhase4, globeRadius };
+      }
+
+      function buildDrones(preserveCurrentPositions = false) {
+        const {
+          textPhase2,
+          textPhase3Lower,
+          portraitPhase3,
+          textPhase4Banner,
+          haloPhase4,
+          globeRadius
+        } = computeAllTargets();
+
+        const horizonY = height * 0.97;
+        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+
+        if (!preserveCurrentPositions || drones.length !== TOTAL_DRONES) {
+          drones = [];
+        }
+
+        for (let i = 0; i < TOTAL_DRONES; i++) {
+          const ny = 1 - (i / (TOTAL_DRONES - 1)) * 2;
+          const rAtY = Math.sqrt(Math.max(0, 1 - ny * ny));
+          const theta = goldenAngle * i;
+          const gx = Math.cos(theta) * rAtY * globeRadius;
+          const gy = ny * globeRadius;
+          const gz = Math.sin(theta) * rAtY * globeRadius;
+
+          const isEquator = Math.abs(ny) < 0.045;
+          const isLatRing = Math.abs(Math.abs(ny) - 0.5) < 0.035;
+          const globeSprite = isEquator ? 'gold' : (isLatRing ? 'champagne' : (Math.abs(ny) < 0.65 ? 'cyan' : 'sapphire'));
+
+          const p2 = textPhase2[i % textPhase2.length];
+          const isLowerText = i < LOWER_TEXT_DRONES;
+          const p3 = isLowerText ? textPhase3Lower[i] : portraitPhase3[i - LOWER_TEXT_DRONES];
+
+          const isBannerText = i < BANNER_TEXT_DRONES;
+          const p4 = isBannerText ? textPhase4Banner[i] : haloPhase4[i - BANNER_TEXT_DRONES];
+
+          if (preserveCurrentPositions && drones[i]) {
+            const d = drones[i];
+            d.gx = gx; d.gy = gy; d.gz = gz;
+            d.p2x = p2.x; d.p2y = p2.y; d.p2Sprite = p2.sprite; d.p2Size = p2.size;
+            d.p3x = p3.x; d.p3y = p3.y; d.p3Sprite = p3.sprite; d.p3Size = p3.size;
+            d.p3Alpha = p3.alpha !== undefined ? p3.alpha : 0.90;
+            d.p3Glint = !!p3.glint;
+            d.p4x = p4.x; d.p4y = p4.y; d.p4Sprite = p4.sprite; d.p4Size = p4.size;
+            d.p4Alpha = p4.alpha !== undefined ? p4.alpha : 0.90;
+            d.p4Glint = !!p4.glint;
+          } else {
+            const launchX = width * 0.06 + Math.random() * (width * 0.88);
+            const launchY = horizonY + Math.random() * 24;
+
+            drones.push({
+              x: launchX, y: launchY,
+              prevX: launchX, prevY: launchY,
+              startX: launchX, startY: launchY,
+              gx, gy, gz, globeSprite,
+              swirlAngle: Math.random() * Math.PI * 2,
+              swirlRadius: (18 + Math.random() * 40) * droneScale,
+              p2x: p2.x, p2y: p2.y, p2Sprite: p2.sprite, p2Size: p2.size,
+              p3x: p3.x, p3y: p3.y, p3Sprite: p3.sprite, p3Size: p3.size,
+              p3Alpha: p3.alpha !== undefined ? p3.alpha : 0.90,
+              p3Glint: !!p3.glint,
+              p4x: p4.x, p4y: p4.y, p4Sprite: p4.sprite, p4Size: p4.size,
+              p4Alpha: p4.alpha !== undefined ? p4.alpha : 0.90,
+              p4Glint: !!p4.glint,
+              launchDelay: Math.random() * 0.75,
+              morphDelay: Math.random() * 0.42,
+              hoverPhaseX: Math.random() * Math.PI * 2,
+              hoverPhaseY: Math.random() * Math.PI * 2
+            });
+          }
+        }
+      }
+
+      // =========================================================================
+      // 9. MATH & 3D PROJECTION HELPERS
+      // =========================================================================
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+      function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+      function projectGlobe(d, rotY, tiltX, cx, cy, expandScale) {
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        const x1 = d.gx * cosY - d.gz * sinY;
+        const z1 = d.gx * sinY + d.gz * cosY;
+
+        const cosX = Math.cos(tiltX), sinX = Math.sin(tiltX);
+        const y2 = d.gy * cosX - z1 * sinX;
+        const z2 = d.gy * sinX + z1 * cosX;
+
+        const fov = 720;
+        const scale = fov / (fov + z2 + 220);
+        return {
+          x: cx + x1 * scale * expandScale,
+          y: cy + y2 * scale * expandScale,
+          scale
+        };
+      }
+
+      // =========================================================================
+      // 10. RENDERING PIPELINE (SOFT 'source-over', ZERO GLARE)
+      // =========================================================================
+      function drawBackground(timeSec) {
+        const grad = ctx.createLinearGradient(0, 0, 0, height);
+        grad.addColorStop(0, '#040714');
+        grad.addColorStop(0.55, '#070d20');
+        grad.addColorStop(1, '#0b132b');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const tw = 0.55 + 0.45 * Math.sin(timeSec * s.speed + s.offset);
+          ctx.fillStyle = `rgba(220, 232, 250, ${(s.baseAlpha * tw * 0.65).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawHorizonSilhouette() {
+        ctx.fillStyle = '#02040c';
+        for (let i = 0; i < skylineBuildings.length; i++) {
+          const b = skylineBuildings[i];
+          ctx.fillRect(b.x, b.y, b.w, b.h);
+        }
+      }
+
+      function drawFireworks() {
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        for (let f = fireworks.length - 1; f >= 0; f--) {
+          const fw = fireworks[f];
+          let alive = false;
+          for (let i = 0; i < fw.particles.length; i++) {
+            const p = fw.particles[i];
+            if (p.alpha <= 0.02) continue;
+            alive = true;
+            p.px = p.x;
+            p.py = p.y;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.02;
+            p.vx *= 0.985;
+            p.vy *= 0.985;
+            p.alpha -= p.decay;
+
+            ctx.strokeStyle = `rgba(235, 210, 160, ${(p.alpha * 0.30).toFixed(3)})`;
+            ctx.lineWidth = 0.85;
+            ctx.beginPath();
+            ctx.moveTo(p.px, p.py);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+
+            const r = p.size * 3.0;
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.drawImage(SPRITES[p.spriteKey], p.x - r, p.y - r, r * 2, r * 2);
+          }
+          if (!alive) fireworks.splice(f, 1);
+        }
+        ctx.restore();
+      }
+
+      function drawDrones(elapsed, timeSec) {
+        if (!showStarted) return;
+
+        // Subtle luminous contour assist ONLY during Phase 3 Portrait
+        if (elapsed >= PHASE3_TIME + 2.0 && elapsed < PHASE4_TIME + 0.6) {
+          let assistAlpha = Math.min(1, (elapsed - (PHASE3_TIME + 2.0)) / 1.1);
+          if (elapsed > PHASE4_TIME) {
+            assistAlpha *= Math.max(0, 1 - (elapsed - PHASE4_TIME) / 0.6);
+          }
+          drawPortraitContourAssist(assistAlpha);
+        }
+
+        const cx = width / 2;
+        const cy = isPortrait ? (height * 0.48) : (height * 0.47);
+        const rotY = elapsed * 0.78;
+        const tiltX = 0.24;
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+
+        for (let i = 0; i < drones.length; i++) {
+          const d = drones[i];
+          d.prevX = d.x;
+          d.prevY = d.y;
+
+          let spriteKey = d.globeSprite;
+          let size = 1.6 * droneScale;
+          let alpha = 0.88;
+          let hoverAmp = 0.35;
+
+          // --- PHASE 1: 3D ROTATING GLOBE ---
+          if (elapsed < PHASE2_TIME) {
+            const proj = projectGlobe(d, rotY, tiltX, cx, cy, 1.0);
+            if (elapsed < 1.8) {
+              const t = Math.max(0, Math.min(1, (elapsed - d.launchDelay) / (1.8 - d.launchDelay)));
+              const eased = easeOutCubic(t);
+              d.x = lerp(d.startX, proj.x, eased);
+              d.y = lerp(d.startY, proj.y, eased);
+            } else {
+              d.x = proj.x;
+              d.y = proj.y;
+            }
+            const depthNorm = Math.max(0, Math.min(1, (proj.scale - 0.44) / 0.44));
+            alpha = 0.22 + depthNorm * 0.68;
+            size = (1.15 + depthNorm * 0.85) * droneScale;
+          }
+          // --- PHASE 2: BIG BOLD "HAPPY BIRTHDAY DIYA" ---
+          else if (elapsed < PHASE3_TIME) {
+            const rawT = Math.max(0, Math.min(1, (elapsed - PHASE2_TIME - d.morphDelay) / (2.3 - d.morphDelay)));
+            const eased = easeInOutCubic(rawT);
+
+            if (rawT < 1) {
+              const expand = 1 + Math.sin(rawT * Math.PI) * 0.18;
+              const proj = projectGlobe(d, rotY, tiltX, cx, cy, expand);
+              const swirlMag = Math.sin(rawT * Math.PI) * d.swirlRadius;
+              d.x = lerp(proj.x, d.p2x, eased) + Math.cos(d.swirlAngle + rawT * 3.8) * swirlMag;
+              d.y = lerp(proj.y, d.p2y, eased) + Math.sin(d.swirlAngle + rawT * 3.8) * swirlMag;
+              spriteKey = rawT < 0.42 ? d.globeSprite : d.p2Sprite;
+            } else {
+              d.x = d.p2x;
+              d.y = d.p2y;
+              spriteKey = d.p2Sprite;
+            }
+            size = d.p2Size;
+            alpha = 0.88;
+          }
+          // --- PHASE 3: EYE PORTRAIT + LOWER TEXT ---
+          else if (elapsed < PHASE4_TIME) {
+            const rawT = Math.max(0, Math.min(1, (elapsed - PHASE3_TIME - d.morphDelay) / (2.4 - d.morphDelay)));
+            const eased = easeInOutCubic(rawT);
+
+            if (rawT < 1) {
+              const swirlMag = Math.sin(rawT * Math.PI) * (d.swirlRadius * 0.45);
+              d.x = lerp(d.p2x, d.p3x, eased) + Math.cos(d.swirlAngle + rawT * 3.0) * swirlMag;
+              d.y = lerp(d.p2y, d.p3y, eased) + Math.sin(d.swirlAngle + rawT * 3.0) * swirlMag;
+              spriteKey = rawT < 0.4 ? d.p2Sprite : d.p3Sprite;
+              size = lerp(d.p2Size, d.p3Size, eased);
+              alpha = lerp(0.88, d.p3Alpha, eased);
+            } else {
+              d.x = d.p3x;
+              d.y = d.p3y;
+              spriteKey = d.p3Sprite;
+              size = d.p3Size;
+              alpha = d.p3Alpha;
+              if (d.p3Glint) {
+                const glintPulse = 0.88 + 0.12 * Math.sin(timeSec * 3.0 + d.hoverPhaseX);
+                size *= (0.96 + glintPulse * 0.12);
+              }
+            }
+          }
+          // --- PHASE 4: TOP BANNER + SHIMMERING CRESCENT HALO ---
+          else {
+            const rawT = Math.max(0, Math.min(1, (elapsed - PHASE4_TIME - d.morphDelay) / (2.0 - d.morphDelay)));
+            const eased = easeInOutCubic(rawT);
+
+            if (rawT < 1) {
+              d.x = lerp(d.p3x, d.p4x, eased);
+              d.y = lerp(d.p3y, d.p4y, eased);
+              spriteKey = rawT < 0.4 ? d.p3Sprite : d.p4Sprite;
+              size = lerp(d.p3Size, d.p4Size, eased);
+              alpha = lerp(d.p3Alpha, d.p4Alpha, eased);
+            } else {
+              d.x = d.p4x;
+              d.y = d.p4y;
+              spriteKey = d.p4Sprite;
+              size = d.p4Size;
+              alpha = d.p4Alpha;
+              if (d.p4Glint) {
+                alpha *= 0.65 + 0.35 * Math.sin(timeSec * 3.2 + d.hoverPhaseX);
+              }
+            }
+          }
+
+          const hx = Math.sin(timeSec * 2.0 + d.hoverPhaseX) * hoverAmp;
+          const hy = Math.cos(timeSec * 1.7 + d.hoverPhaseY) * hoverAmp;
+          const drawX = d.x + hx;
+          const drawY = d.y + hy;
+
+          if (elapsed < 1.9) {
+            ctx.strokeStyle = `rgba(165, 205, 235, ${(alpha * 0.15).toFixed(3)})`;
+            ctx.lineWidth = size * 0.6;
+            ctx.beginPath();
+            ctx.moveTo(d.prevX, d.prevY);
+            ctx.lineTo(drawX, drawY);
+            ctx.stroke();
+          }
+
+          const sprite = SPRITES[spriteKey] || SPRITES.gold;
+          const rad = size * 3.2;
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(sprite, drawX - rad, drawY - rad, rad * 2, rad * 2);
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 11. TIMELINE, PHASE JUMPING & CONTROLS
+      // =========================================================================
+      function updatePhaseUI(phase) {
+        if (currentPhase === phase) return;
+        currentPhase = phase;
+        for (let i = 0; i < phaseBtns.length; i++) {
+          phaseBtns[i].classList.toggle('active', i === phase - 1);
+        }
+
+        // Hide Phase 3 quote when leaving Phase 3
+        if (phase !== 3) {
+          quoteContainer.classList.remove('card-visible');
+          qLine1.classList.remove('visible');
+          quoteRevealed = false;
+        }
+
+        // Handle Phase 4 Gift Box entry/exit
+        if (phase === 4) {
+          giftPhaseEnteredTime = performance.now() / 1000;
+          if (!giftOpened) {
+            setTimeout(() => {
+              if (currentPhase === 4 && !giftOpened) giftPrompt.classList.add('visible');
+            }, 900);
+          } else {
+            giftFinaleUI.classList.add('visible');
+          }
+        } else {
+          giftPrompt.classList.remove('visible');
+          giftFinaleUI.classList.remove('visible');
+        }
+      }
+
+      function updateTimeline(elapsed, dt, timeSec) {
+        if (!showStarted) return;
+
+        if (elapsed < PHASE2_TIME) updatePhaseUI(1);
+        else if (elapsed < PHASE3_TIME) updatePhaseUI(2);
+        else if (elapsed < PHASE4_TIME) updatePhaseUI(3);
+        else updatePhaseUI(4);
+
+        // Background fireworks in Phases 2 & 3
+        if (elapsed >= 9.0 && elapsed < PHASE4_TIME) {
+          autoFireworkTimer += dt;
+          const interval = elapsed < PHASE3_TIME ? 2.8 : 4.2;
+          if (autoFireworkTimer > interval) {
+            autoFireworkTimer = 0;
+            const fx = width * (0.12 + Math.random() * 0.76);
+            const fy = height * (0.14 + Math.random() * 0.22);
+            spawnFirework(fx, fy, false);
+          }
+        }
+
+        // Phase 3 Quote Reveal
+        if (elapsed >= PHASE3_TIME + 2.4 && elapsed < PHASE4_TIME && !quoteRevealed) {
+          quoteRevealed = true;
+          quoteContainer.classList.add('card-visible');
+          qLine1.classList.add('visible');
+        }
+
+        // Phase 4: Auto-open gift box after 5s if not tapped, + continuous gentle flower fountain
+        if (currentPhase === 4) {
+          if (!giftOpened && giftPhaseEnteredTime > 0 && (timeSec - giftPhaseEnteredTime) > 5.0) {
+            openGiftBox();
+          }
+          if (giftOpened) {
+            giftFountainTimer += dt;
+            if (giftFountainTimer > 0.75) {
+              giftFountainTimer = 0;
+              spawnFlowerBurst(2, 4, 0.78);
+            }
+          }
+        }
+      }
+
+      function jumpToTime(seconds) {
+        showStarted = true;
+        showStartTime = performance.now() - seconds * 1000;
+        fireworks = [];
+        autoFireworkTimer = 0;
+
+        quoteContainer.classList.remove('card-visible');
+        qLine1.classList.remove('visible');
+        quoteRevealed = false;
+
+        if (seconds < PHASE4_TIME) {
+          giftOpened = false;
+          flowers = [];
+          petals = [];
+          giftShockwaves = [];
+          giftPrompt.classList.remove('visible');
+          giftFinaleUI.classList.remove('visible');
+        } else {
+          giftOpened = false;
+          giftPhaseEnteredTime = performance.now() / 1000;
+          flowers = [];
+          petals = [];
+          giftShockwaves = [];
+          giftFinaleUI.classList.remove('visible');
+        }
+      }
+
+      function startOrReplayShow() {
+        buildDrones(false);
+        jumpToTime(0);
+      }
+
+      // =========================================================================
+      // 12. ANIMATION LOOP, SMOOTH RESIZE & EVENT LISTENERS
+      // =========================================================================
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+
+        const elapsed = showStarted ? (now - showStartTime) / 1000 : 0;
+        const timeSec = now / 1000;
+
+        drawBackground(timeSec);
+        drawFireworks();
+        drawDrones(elapsed, timeSec);
+        drawHorizonSilhouette();
+
+        if (showStarted && elapsed >= PHASE4_TIME) {
+          drawGiftBox(elapsed, timeSec);
+          updateAndDrawFlowers(dt, timeSec);
+        }
+
+        updateTimeline(elapsed, dt, timeSec);
+        requestAnimationFrame(animate);
+      }
+
+      function handleResize() {
+        width = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+        height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        isPortrait = width < height;
+        droneScale = Math.max(0.76, Math.min(1.12, Math.min(width, height) / 460));
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        generateBackground();
+        computeGiftBoxGeom();
+        if (showStarted) {
+          buildDrones(true);
+        }
+      }
+
+      startBtn.addEventListener('click', () => {
+        startOverlay.classList.add('hidden-overlay');
+        topBar.classList.add('visible');
+        setSoundState(true);
+        startOrReplayShow();
+      });
+
+      soundBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setSoundState(!isSoundOn);
+      });
+
+      replayBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startOrReplayShow();
+      });
+
+      phaseBtns[0].addEventListener('click', (e) => { e.stopPropagation(); jumpToTime(0); });
+      phaseBtns[1].addEventListener('click', (e) => { e.stopPropagation(); jumpToTime(PHASE2_TIME); });
+      phaseBtns[2].addEventListener('click', (e) => { e.stopPropagation(); jumpToTime(PHASE3_TIME); });
+      phaseBtns[3].addEventListener('click', (e) => { e.stopPropagation(); jumpToTime(PHASE4_TIME); });
+
+      moreFlowersBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openGiftBox();
+      });
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!showStarted) return;
+
+        if (currentPhase === 4) {
+          const { cx, cy, w, h } = giftBoxGeom;
+          const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+          if (dist < Math.max(w, h) * 1.15) {
+            openGiftBox();
+            return;
+          }
+        }
+        spawnFirework(e.clientX, e.clientY, true);
+      });
+
+      let resizeTimer = null;
+      function scheduleResize() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(handleResize, 120);
+      }
+
+      window.addEventListener('resize', scheduleResize);
+      window.addEventListener('orientationchange', scheduleResize);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', scheduleResize);
+      }
+
+      window.onload = function () {
+        handleResize();
+        lastFrameTime = performance.now();
+        animate(lastFrameTime);
+      };
+    })();
+  </script>
+</body>
+</html>
